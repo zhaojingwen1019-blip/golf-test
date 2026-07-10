@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="format-detection" content="telephone=no,email=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>星尘高尔夫 | 高尔夫风格身份认证</title>
+<meta property="og:title" content="1分钟获得你的高尔夫风格身份认证">
+<meta property="og:description" content="打破迷茫，买衣服不再盲目跟风">
+<meta property="og:type" content="website">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--dk:#0B3D2E;--dk2:#0a2e23;--gold:#C9A96E;--gold2:#d4b87a;--cream:#F8F5F0;--cream2:#f0ebe3;--text:#1a1a1a;--text2:#555;--radius:16px;--shadow:0 8px 32px rgba(0,0,0,.12)}
+html,body{height:100%;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif;background:var(--cream);color:var(--text);overflow:hidden}
+/* LOADING */
+#loading{position:fixed;inset:0;z-index:9999;background:var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#loading.hide{opacity:0;pointer-events:none}
+#loading .spinner{width:40px;height:40px;border:3px solid rgba(201,169,110,.2);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
+#loading p{color:var(--gold);margin-top:20px;font-size:14px;letter-spacing:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* PAGES */
+.page{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:1;background:var(--cream)}
+.page.active{opacity:1;pointer-events:all;z-index:2}
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;background:linear-gradient(160deg,var(--dk) 0%,var(--dk2) 100%);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;right:-30%;width:200%;height:200%;background:radial-gradient(circle at 70% 30%,rgba(201,169,110,.08) 0%,transparent 50%);pointer-events:none}
+.hero-icon{font-size:64px;margin-bottom:24px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
+.hero h1{color:var(--cream);font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.4;max-width:320px}
+.hero h1 span{color:var(--gold)}
+.hero .sub{color:rgba(248,245,240,.6);font-size:14px;margin-top:12px;line-height:1.8;max-width:280px}
+.hero .hook{color:var(--gold);font-size:13px;margin-top:20px;padding:12px 20px;border:1px solid rgba(201,169,110,.3);border-radius:12px;background:rgba(201,169,110,.06);line-height:1.6;max-width:300px}
+.btn-primary{margin-top:32px;padding:16px 48px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dk);font-size:16px;font-weight:700;border:none;border-radius:50px;cursor:pointer;letter-spacing:1px;box-shadow:0 4px 20px rgba(201,169,110,.4);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.btn-primary:active{transform:scale(.96)}
+.btn-primary::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%);animation:shimmer 3s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+/* WECHAT LOGIN */
+.wx-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#fff}
+.wx-page .wx-logo{width:72px;height:72px;background:var(--dk);border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:var(--shadow)}
+.wx-page .wx-logo svg{width:40px;height:40px}
+.wx-page h2{font-size:22px;margin-bottom:8px;color:var(--text)}
+.wx-page .wx-sub{font-size:13px;color:var(--text2);margin-bottom:32px;text-align:center}
+.wx-btn{width:100%;max-width:320px;padding:16px;background:#07C160;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s}
+.wx-btn:active{opacity:.85}
+/* PROFILE */
+.profile-page{min-height:100vh;padding:60px 24px 40px;background:var(--cream)}
+.profile-page h2{font-size:22px;text-align:center;margin-bottom:4px;color:var(--dk)}
+.profile-page .p-sub{text-align:center;font-size:13px;color:var(--text2);margin-bottom:28px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:14px;font-weight:600;color:var(--dk);margin-bottom:8px}
+.form-group .opts{display:flex;flex-wrap:wrap;gap:8px}
+.form-group .opts .opt{padding:10px 16px;border:1.5px solid #ddd;border-radius:10px;font-size:13px;cursor:pointer;transition:all .2s;background:#fff;color:var(--text)}
+.form-group .opts .opt.sel{border-color:var(--gold);background:rgba(201,169,110,.08);color:var(--dk);font-weight:600}
+.form-group select{width:100%;padding:12px 16px;border:1.5px solid #ddd;border-radius:10px;font-size:14px;background:#fff;color:var(--text);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+/* QUIZ */
+.quiz-page{min-height:100vh;display:flex;flex-direction:column;background:var(--cream)}
+.quiz-header{position:sticky;top:0;z-index:10;background:var(--dk);padding:16px 24px 12px}
+.quiz-progress{height:3px;background:rgba(201,169,110,.2);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.quiz-progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;transition:width .4s ease}
+.quiz-info{display:flex;justify-content:space-between;align-items:center}
+.quiz-info .q-num{color:var(--gold);font-size:13px;font-weight:600}
+.quiz-info .q-back{color:rgba(248,245,240,.5);font-size:12px;cursor:pointer;padding:4px 8px}
+.quiz-info .q-back:active{color:var(--gold)}
+.quiz-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
+.quiz-q{font-size:20px;font-weight:700;color:var(--dk);line-height:1.5;margin-bottom:28px}
+.quiz-opts{display:flex;flex-direction:column;gap:12px}
+.quiz-opt{padding:18px 20px;border:1.5px solid #e0ddd5;border-radius:14px;background:#fff;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.quiz-opt:active{transform:scale(.98)}
+.quiz-opt .opt-letter{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;background:var(--dk);color:var(--gold);font-size:13px;font-weight:700;margin-right:12px;flex-shrink:0}
+.quiz-opt .opt-text{font-size:14px;line-height:1.6;color:var(--text)}
+.quiz-opt.sel{border-color:var(--gold);background:rgba(201,169,110,.06)}
+.quiz-opt.sel .opt-letter{background:var(--gold);color:var(--dk)}
+.quiz-opt .opt-check{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;transition:all .25s}
+.quiz-opt.sel .opt-check{border-color:var(--gold);background:var(--gold)}
+.quiz-opt.sel .opt-check::after{content:'✓';color:var(--dk);font-size:14px;font-weight:700}
+/* LOADING OVERLAY */
+.loading-overlay{position:fixed;inset:0;z-index:100;background:rgba(11,61,46,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.loading-overlay.show{opacity:1;pointer-events:all}
+.loading-overlay .spinner{width:50px;height:50px;border:3px solid rgba(201,169,110,.2);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
+.loading-overlay p{color:var(--gold);margin-top:20px;font-size:15px;letter-spacing:1px}
+/* RESULT */
+.result-page{min-height:100vh;background:var(--cream);overflow-y:auto}
+.result-hero{background:linear-gradient(160deg,var(--dk),var(--dk2));padding:40px 24px 32px;text-align:center;position:relative;overflow:hidden}
+.result-hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 50% 0%,rgba(201,169,110,.12),transparent 60%);pointer-events:none}
+.result-avatar{width:140px;height:140px;border-radius:50%;margin:0 auto 16px;object-fit:cover;border:3px solid var(--gold);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.result-avatar-placeholder{width:140px;height:140px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:48px;color:var(--dk);font-weight:700;border:3px solid var(--gold);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.result-type{color:var(--gold);font-size:14px;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
+.result-name{color:var(--cream);font-size:28px;font-weight:700;margin-bottom:16px}
+.result-body{padding:24px}
+.result-desc{font-size:15px;line-height:1.9;color:var(--text);margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid #e8e4dd}
+.result-brands{margin-bottom:28px}
+.result-brands h3{font-size:14px;color:var(--gold);letter-spacing:1px;margin-bottom:12px;font-weight:600}
+.result-brands .brand-list{display:flex;flex-wrap:wrap;gap:8px}
+.result-brands .brand-tag{padding:8px 16px;background:var(--dk);color:var(--cream);border-radius:20px;font-size:13px}
+.result-actions{display:flex;flex-direction:column;gap:12px;margin-bottom:32px}
+.btn-gold{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dk);font-size:15px;font-weight:700;border:none;border-radius:14px;cursor:pointer;letter-spacing:1px;position:relative;overflow:hidden;transition:transform .2s}
+.btn-gold:active{transform:scale(.97)}
+.btn-outline{width:100%;padding:16px;background:transparent;color:var(--dk);font-size:15px;font-weight:600;border:1.5px solid var(--dk);border-radius:14px;cursor:pointer;letter-spacing:1px;transition:all .2s}
+.btn-outline:active{background:var(--dk);color:var(--cream)}
+/* UPSSELL */
+.upsell{background:var(--dk);border-radius:20px;padding:28px 24px;margin-bottom:24px;position:relative;overflow:hidden}
+.upsell::before{content:'';position:absolute;top:-30%;right:-20%;width:60%;height:160%;background:radial-gradient(circle,rgba(201,169,110,.1),transparent);pointer-events:none}
+.upsell .price{font-size:36px;font-weight:800;color:var(--gold);margin-bottom:4px}
+.upsell .price-label{font-size:13px;color:rgba(248,245,240,.6);margin-bottom:16px}
+.upsell .feat-list{list-style:none;margin-bottom:20px}
+.upsell .feat-list li{color:var(--cream);font-size:14px;padding:6px 0;display:flex;align-items:center;gap:8px}
+.upsell .feat-list li::before{content:'✦';color:var(--gold);font-size:12px}
+/* BLUEPRINT PAGE */
+.bp-page{min-height:100vh;background:linear-gradient(180deg,#0a0a0a 0%,#111 100%);color:#fff;overflow-y:auto}
+.bp-header{padding:48px 24px 32px;text-align:center;position:relative}
+.bp-header::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:2px;background:var(--gold)}
+.bp-title-en{font-size:12px;letter-spacing:6px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.bp-title-cn{font-size:28px;font-weight:700;letter-spacing:4px;background:linear-gradient(135deg,var(--gold),#e8d5a8,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bp-sub{font-size:13px;color:rgba(255,255,255,.5);margin-top:16px;letter-spacing:1px}
+.bp-body{padding:28px 24px 60px}
+.bp-intro{text-align:center;font-size:15px;line-height:2;color:rgba(255,255,255,.7);margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid rgba(201,169,110,.15)}
+.bp-intro strong{color:var(--gold);font-weight:600}
+.bp-section{margin-bottom:28px}
+.bp-section h3{font-size:15px;color:var(--gold);letter-spacing:2px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.bp-section h3 .num{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--gold);font-size:12px}
+.bp-item{background:rgba(255,255,255,.04);border:1px solid rgba(201,169,110,.12);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.bp-item .item-title{font-size:15px;font-weight:600;color:#fff;margin-bottom:8px}
+.bp-item .item-desc{font-size:13px;color:rgba(255,255,255,.55);line-height:1.8}
+.bp-item .item-desc span{color:var(--gold)}
+.bp-cta{margin-top:36px;text-align:center}
+.bp-cta .bp-price{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:12px}
+.bp-cta .bp-price strong{color:var(--gold);font-size:28px;font-weight:800}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:20px;padding:32px 24px;max-width:340px;width:90%;text-align:center;transform:translateY(20px);transition:transform .3s}
+.modal-overlay.show .modal{transform:translateY(0)}
+.modal h3{font-size:18px;margin-bottom:8px;color:var(--dk)}
+.modal p{font-size:14px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.modal .qr-placeholder{width:180px;height:180px;margin:0 auto 16px;background:var(--cream2);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:13px;border:1px dashed #ccc}
+.modal .close-btn{padding:12px 32px;background:var(--dk);color:var(--gold);border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+/* FOOTER */
+.footer{text-align:center;padding:20px;font-size:11px;color:var(--text2)}
+/* RESPONSIVE */
+@media(min-width:768px){
+.page{max-width:480px;margin:0 auto;box-shadow:var(--shadow);border-radius:0}
+.hero h1{font-size:32px}
+.quiz-q{font-size:22px}
+}
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease forwards}
+.fade-up-d1{animation-delay:.1s;opacity:0}
+.fade-up-d2{animation-delay:.2s;opacity:0}
+.fade-up-d3{animation-delay:.3s;opacity:0}
+</style>
+</head>
+<body>
+<!-- LOADING -->
+<div id="loading"><div class="spinner"></div><p>STAR DUST GOLF</p></div>
+
+<!-- PAGE: LANDING -->
+<div id="page-landing" class="page">
+<div class="hero">
+<div class="hero-icon fade-up">⛳</div>
+<h1 class="fade-up fade-up-d1">找到你的<span>高尔夫风格</span>身份认证</h1>
+<p class="sub fade-up fade-up-d2">10道题 · 1分钟 · 12种风格原型</p>
+<div class="hook fade-up fade-up-d3">打破迷茫，1分钟后你将获得你的高尔夫风格身份认证，买衣服不再盲目跟风。</div>
+<button class="btn-primary fade-up fade-up-d3" onclick="goToLogin()">开始测试</button>
+</div>
+</div>
+
+<!-- PAGE: WECHAT LOGIN -->
+<div id="page-wxlogin" class="page">
+<div class="wx-page">
+<div class="wx-logo"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#07C160"/><path d="M14 16c0-3 2.5-5.5 5.5-5.5S25 13 25 16s-2.5 5.5-5.5 5.5c-.7 0-1.3-.1-1.9-.3L14 23l.8-2.5C14.3 19.5 14 17.8 14 16z" fill="#fff"/><circle cx="17.5" cy="15" r="1.2" fill="#07C160"/><circle cx="22.5" cy="15" r="1.2" fill="#07C160"/><path d="M26 20c0-2.5-2-4.5-4.5-4.5S17 17.5 17 20s2 4.5 4.5 4.5c.5 0 1-.1 1.5-.2L25 26l-.6-2c1-1 1.6-2.4 1.6-4z" fill="#fff"/><circle cx="20" cy="19.5" r="1" fill="#07C160"/><circle cx="23.5" cy="19.5" r="1" fill="#07C160"/></svg></div>
+<h2>微信登录</h2>
+<p class="wx-sub">登录后即可开始你的高尔夫风格测试<br>我们不会获取你的任何隐私信息</p>
+<button class="wx-btn" onclick="doWxLogin()">
+<svg width="20" height="20" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#fff" opacity=".2"/><path d="M14 16c0-3 2.5-5.5 5.5-5.5S25 13 25 16s-2.5 5.5-5.5 5.5c-.7 0-1.3-.1-1.9-.3L14 23l.8-2.5C14.3 19.5 14 17.8 14 16z" fill="#fff"/><circle cx="17.5" cy="15" r="1.2" fill="#fff"/><circle cx="22.5" cy="15" r="1.2" fill="#fff"/></svg>
+微信一键登录
+</button>
+<p style="font-size:11px;color:#999;margin-top:24px;text-align:center">点击登录即表示同意我们的服务协议</p>
+</div>
+</div>
+
+<!-- PAGE: PROFILE -->
+<div id="page-profile" class="page">
+<div class="profile-page">
+<h2>完善你的信息</h2>
+<p class="p-sub">帮助我们为你生成更精准的风格报告</p>
+<div class="form-group">
+<label>性别</label>
+<div class="opts" id="fg-gender">
+<div class="opt" data-v="male" onclick="selOpt(this,'fg-gender')">男</div>
+<div class="opt" data-v="female" onclick="selOpt(this,'fg-gender')">女</div>
+</div>
+</div>
+<div class="form-group">
+<label>所在城市</label>
+<select id="fg-city" onchange="profileData.city=this.value">
+<option value="">请选择城市</option>
+<option>北京</option><option>上海</option><option>广州</option><option>深圳</option>
+<option>海南</option><option>成都</option><option>杭州</option><option>港澳台</option>
+<option>其他</option>
+</select>
+</div>
+<div class="form-group">
+<label>年龄段</label>
+<div class="opts" id="fg-age">
+<div class="opt" data-v="<20" onclick="selOpt(this,'fg-age')">20以下</div>
+<div class="opt" data-v="20-30" onclick="selOpt(this,'fg-age')">20~30</div>
+<div class="opt" data-v="30-40" onclick="selOpt(this,'fg-age')">30~40</div>
+<div class="opt" data-v="40-50" onclick="selOpt(this,'fg-age')">40~50</div>
+<div class="opt" data-v="50-60" onclick="selOpt(this,'fg-age')">50~60</div>
+<div class="opt" data-v="60-70" onclick="selOpt(this,'fg-age')">60~70</div>
+<div class="opt" data-v="70-80" onclick="selOpt(this,'fg-age')">70~80</div>
+<div class="opt" data-v=">80" onclick="selOpt(this,'fg-age')">80以上</div>
+</div>
+</div>
+<div class="form-group">
+<label>球龄</label>
+<div class="opts" id="fg-exp">
+<div class="opt" data-v="<3" onclick="selOpt(this,'fg-exp')">3年内</div>
+<div class="opt" data-v="3-5" onclick="selOpt(this,'fg-exp')">5年内</div>
+<div class="opt" data-v=">5" onclick="selOpt(this,'fg-exp')">5年以上</div>
+</div>
+</div>
+<button class="btn-primary" style="width:100%;margin-top:24px" onclick="startQuiz()">开始测试</button>
+</div>
+</div>
+
+<!-- PAGE: QUIZ -->
+<div id="page-quiz" class="page">
+<div class="quiz-page">
+<div class="quiz-header">
+<div class="quiz-progress"><div class="quiz-progress-bar" id="q-bar" style="width:10%"></div></div>
+<div class="quiz-info">
+<span class="q-num" id="q-num">第 1 题 / 共 11 题</span>
+<span class="q-back" id="q-back" onclick="prevQ()" style="visibility:hidden">← 上一题</span>
+</div>
+</div>
+<div class="quiz-body">
+<div class="quiz-q" id="q-text"></div>
+<div class="quiz-opts" id="q-opts"></div>
+</div>
+</div>
+</div>
+
+<!-- PAGE: FREE RESULT -->
+<div id="page-result" class="page">
+<div class="result-page">
+<div class="result-hero">
+<div id="r-avatar"></div>
+<div class="result-type">YOUR GOLF STYLE IDENTITY</div>
+<div class="result-name" id="r-name"></div>
+</div>
+<div class="result-body">
+<div class="result-desc" id="r-desc"></div>
+<div class="result-brands">
+<h3>✦ 你的风格匹配品牌</h3>
+<div class="brand-list" id="r-brands"></div>
+</div>
+<div class="upsell">
+<div class="price">¥49</div>
+<div class="price-label">解锁完整风格深度报告</div>
+<ul class="feat-list">
+<li>你的完整多维风格雷达图</li>
+<li>为什么你属于这个人格的深度解析</li>
+<li>3套直接可抄的下场穿搭方案</li>
+<li>你的身材专属穿搭建议</li>
+</ul>
+<button class="btn-gold" onclick="showModal('pay49')">立即解锁</button>
+</div>
+<div class="upsell">
+<div class="price">¥299</div>
+<div class="price-label">1v1 私人时尚顾问 · Style Blueprint</div>
+<ul class="feat-list">
+<li>全套 Style Blueprint 风格蓝图</li>
+<li>当季3套不同场合穿搭模板</li>
+<li>4节风格大师课视频</li>
+<li>解决亚洲男生最常见身材穿搭问题</li>
+<li>你的专属穿搭密码</li>
+</ul>
+<button class="btn-gold" onclick="showPage('page-blueprint')">查看 Style Blueprint →</button>
+</div>
+<div class="result-actions">
+<button class="btn-outline" onclick="shareResult()">分享给朋友</button>
+<button class="btn-outline" onclick="retake()">🔄 再测一次</button>
+</div>
+<div class="footer">© 星尘高尔夫 · 你的球场风格专家</div>
+</div>
+</div>
+</div>
+
+<!-- PAGE: BLUEPRINT -->
+<div id="page-blueprint" class="page">
+<div class="bp-page">
+<div class="bp-header">
+<div class="bp-title-en">Style Blueprint</div>
+<div class="bp-title-cn">风格蓝图</div>
+<div class="bp-sub">一套未来5年都不会过时的穿衣决策系统</div>
+</div>
+<div class="bp-body">
+<div class="bp-intro">
+你将获得一套<strong>未来5年都不会过时</strong>的穿衣决策系统。<br>
+不再盲目跟风，不再买错衣服。<br>
+<strong>一次投入，终身受用。</strong>
+</div>
+
+<div class="bp-section">
+<h3><span class="num">01</span> 当季穿搭模板</h3>
+<div class="bp-item">
+<div class="item-title">3套不同场合的穿搭方案</div>
+<div class="item-desc">球场实战 · 会所社交 · 日常通勤<br>每一套都<span>照抄就行</span>，不用动脑子。</div>
+</div>
+</div>
+
+<div class="bp-section">
+<h3><span class="num">02</span> 你的风格定位</h3>
+<div class="bp-item">
+<div class="item-title">为什么你属于这个人格</div>
+<div class="item-desc">基于你的11道题回答，深度解析你的<span>风格DNA</span>，告诉你为什么某些衣服穿在你身上就是不对劲。</div>
+</div>
+</div>
+
+<div class="bp-section">
+<h3><span class="num">03</span> 风格大师课</h3>
+<div class="bp-item">
+<div class="item-title">4节专属视频课程</div>
+<div class="item-desc">从色彩搭配到身形修饰，从品牌选择到场合切换。<span>解决亚洲男生最常见的身材穿搭痛点</span>。</div>
+</div>
+</div>
+
+<div class="bp-section">
+<h3><span class="num">04</span> 你的穿搭密码</h3>
+<div class="bp-item">
+<div class="item-title">专属购物决策清单</div>
+<div class="item-desc">以后买衣服之前，打开这份清单。<span>买对不买贵</span>，每一分钱都花在刀刃上。</div>
+</div>
+</div>
+
+<div class="bp-cta">
+<div class="bp-price">全套 Style Blueprint <strong>¥299</strong></div>
+<button class="btn-gold" style="max-width:280px;margin:0 auto;display:block" onclick="showModal('pay299')">立即获取我的风格蓝图</button>
+<p style="font-size:12px;color:rgba(255,255,255,.35);margin-top:12px">添加星尘微信，1v1交付 · 7天内可退款</p>
+</div>
+
+<div style="text-align:center;margin-top:24px">
+<button class="btn-outline" style="border-color:rgba(201,169,110,.3);color:var(--gold);max-width:200px;margin:0 auto;display:block" onclick="showPage('page-result')">← 返回测试结果</button>
+</div>
+
+<div class="footer" style="color:rgba(255,255,255,.2)">© 星尘高尔夫 · Style Blueprint</div>
+</div>
+</div>
+</div>
+
+<!-- LOADING OVERLAY for API calls -->
+<div class="loading-overlay" id="api-loading">
+<div class="spinner"></div>
+<p>正在生成你的风格报告...</p>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal">
+<h3 id="m-title">添加星尘微信</h3>
+<p id="m-desc">获取你的专属风格服务</p>
+<div class="qr-placeholder" id="m-qr">微信二维码<br>占位区域</div>
+<button class="close-btn" onclick="closeModal()">我知道了</button>
+</div>
+</div>
+
+<script>
+/* ====== CONFIG ====== */
+var CONFIG = {
+    // TODO: 部署后替换为真实的云函数API地址
+    SCORE_API: 'https://your-service-id.gz.apigw.tencentcs.com/release/score',
+    WX_APPID: 'wxc13906a29a7b1a02', // 微信服务号AppID
+    WX_REDIRECT_URI: 'https://golf-test-1376720933.cos-website.ap-nanjing.myqcloud.com' // COS域名
+};
+
+/* ====== APP STATE ====== */
+var curQ = 0, answers = [], profileData = {gender:'',city:'',age:'',exp:''}, wxUserInfo = null;
+
+/* ====== QUESTIONS DATA (前端只存题目文本，不含计分逻辑) ====== */
+var questions = [
+    {t:'你买高尔夫上衣时最在意什么？',o:['领型、比例和多年后是否还得体','面料科技、活动自由度和出汗体验','上身第一眼的辨识度和存在感','它能不能代表一种态度或文化']},
+    {t:'你最常穿的配色是？',o:['海军蓝、石色、白、灰','黑、白、炭灰、冷调单色','撞色、亮色、醒目鞋包','复古图案、条纹、主题针织']},
+    {t:'你最理想的球场场景是？',o:['私人俱乐部和会所午餐','练习场、数据化训练、18洞稳定输出','高质量社交局和拍照打卡','跟朋友、社群、跨圈层一起打球']},
+    {t:'对Logo，你更接受哪一种？',o:['几乎看不见或同色刺绣','小而精、最好藏在结构里','明显但好看，能被记住','Logo本身最好有文化象征或社群意味']},
+    {t:'你更想让别人怎么评价你的穿着？',o:['"这个人很稳，很体面。"','"这个人很专业，很会打。"','"这个人有品位，但不吵。"','"这个人有自己风格，一眼记住。"']},
+    {t:'如果预算只够买一件贵单品，你会选？',o:['高级针织或会所友好外层','顶级鞋、雨具或功能外层','特别的球包、鞋、帽或配件','有故事的联名或文化单品']},
+    {t:'你最不能接受哪种穿衣失败？',o:['看起来像借来的、和人不匹配','挥杆受限制、闷、重、不透气','太平、太无聊、没有辨识度','明明想破圈却还是像传统制服']},
+    {t:'你更愿意为什么买单？',o:['历史与传承','工程、面料、科技','剪裁、质感、静悄悄的高级','故事、态度、文化位置']},
+    {t:'当你穿得很对时，你想要的结果是？',o:['能从球场直接走进会所或商务餐','今天我能专注打球，衣服别拖后腿','别人一眼知道我不是随便买的','朋友觉得"这就是你"，很有个人角度']},
+    {t:'哪一种品牌叙事最打动你？',o:['经典男装谱系、俱乐部传统、老牌工艺','冠军运动员、实验面料、性能迭代','少买但买好、材料责任、长期主义','文化代表性、社区、改变"谁像球手"的想象']},
+    {t:'如果未来有你特别喜欢的高尔夫服饰品牌，你能接受一件Polo最高多少钱？',o:['200以内','500以内','800以内','1000或以上']}
+];
+
+/* ====== 12 PERSONALITY IMAGES ====== */
+var IMG_MAP = {
+    "俱乐部董事":"IMG_6207_1783614490027_0_m7no.jpg",
+    "北欧高冷派":"IMG_6208_1783614490027_1_fu91.jpg",
+    "街头文化球手":"IMG_6209_1783614490027_2_q1yp.jpg",
+    "科技性能派":"IMG_6210_1783614490027_3_xq56.jpg",
+    "科技新精英":"IMG_6211_1783614490027_4_2mlj.jpg",
+    "静奢度假绅士":"IMG_6212_1783614490027_5_zn6h.jpg",
+    "日系老派球痴":"IMG_6213_1783614490027_6_fcgz.jpg",
+    "复古打卡玩家":"IMG_6214_1783614490027_7_dduc.jpg",
+    "可持续理性派":"IMG_6215_1783614490027_8_hm2m.jpg",
+    "周末社交潮玩家":"IMG_6216_1783614490027_9_nh9o.jpg",
+    "新世代破圈者":"IMG_6217_1783615013642_0_ceax.jpg",
+    "招牌存在感总裁":"IMG_6218_1783615013642_1_7ips.jpg"
+};
+
+/* ====== PAGE NAVIGATION ====== */
+function showPage(id){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+}
+
+/* ====== WECHAT OAUTH LOGIN ====== */
+function goToLogin(){
+    // Check if already logged in via URL params (OAuth callback)
+    var params = new URLSearchParams(window.location.search);
+    if(params.get('code')){
+        handleOAuthCallback(params.get('code'));
+        return;
+    }
+    showPage('page-wxlogin');
+}
+
+function doWxLogin(){
+    if(CONFIG.WX_APPID && CONFIG.WX_REDIRECT_URI){
+        // Real WeChat OAuth redirect
+        var redirectUri = encodeURIComponent(CONFIG.WX_REDIRECT_URI);
+        var scope = 'snsapi_userinfo';
+        var url = 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + CONFIG.WX_APPID 
+                + '&redirect_uri=' + redirectUri 
+                + '&response_type=code&scope=' + scope 
+                + '&state=GOLF_TEST#wechat_redirect';
+        window.location.href = url;
+    } else {
+        // Demo mode: skip OAuth, go directly to profile
+        wxUserInfo = {openid:'demo_' + Date.now(), nickname:'测试用户'};
+        showPage('page-profile');
+    }
+}
+
+function handleOAuthCallback(code){
+    // Exchange code for user info via cloud function
+    showLoading(true);
+    fetch(CONFIG.SCORE_API.replace('/score','/auth?code=' + code))
+        .then(function(r){return r.json()})
+        .then(function(data){
+            showLoading(false);
+            if(data.user){
+                wxUserInfo = data.user;
+                showPage('page-profile');
+            } else {
+                alert('登录失败，请重试');
+                showPage('page-wxlogin');
+            }
+        })
+        .catch(function(e){
+            showLoading(false);
+            // Fallback to demo mode
+            wxUserInfo = {openid:'offline_' + Date.now(), nickname:'用户'};
+            showPage('page-profile');
+        });
+}
+
+/* ====== PROFILE ====== */
+function selOpt(el, groupId){
+    var g = document.getElementById(groupId);
+    g.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});
+    el.classList.add('sel');
+    var v = el.getAttribute('data-v');
+    if(groupId==='fg-gender') profileData.gender = v;
+    if(groupId==='fg-age') profileData.age = v;
+    if(groupId==='fg-exp') profileData.exp = v;
+}
+
+function startQuiz(){
+    if(!profileData.gender || !profileData.age || !profileData.exp){
+        alert('请完善所有信息后再开始测试');
+        return;
+    }
+    profileData.city = document.getElementById('fg-city').value;
+    curQ = 0;
+    answers = [];
+    renderQ();
+    showPage('page-quiz');
+}
+
+/* ====== QUIZ ENGINE ====== */
+function renderQ(){
+    var q = questions[curQ];
+    document.getElementById('q-num').textContent = '第 ' + (curQ+1) + ' 题 / 共 ' + questions.length + ' 题';
+    document.getElementById('q-bar').style.width = ((curQ+1)/questions.length*100) + '%';
+    document.getElementById('q-back').style.visibility = curQ > 0 ? 'visible' : 'hidden';
+    document.getElementById('q-text').textContent = q.t;
+    var h = '';
+    var letters = ['A','B','C','D'];
+    q.o.forEach(function(opt, i){
+        h += '<div class="quiz-opt' + (answers[curQ]===i?' sel':'') + '" onclick="pickOpt(' + i + ')">'
+           + '<span class="opt-letter">' + letters[i] + '</span>'
+           + '<span class="opt-text">' + opt + '</span>'
+           + '<span class="opt-check"></span></div>';
+    });
+    document.getElementById('q-opts').innerHTML = h;
+}
+
+function pickOpt(idx){
+    answers[curQ] = idx;
+    setTimeout(function(){
+        if(curQ < questions.length - 1){
+            curQ++;
+            renderQ();
+        } else {
+            submitToServer();
+        }
+    }, 300);
+}
+
+function prevQ(){
+    if(curQ > 0){curQ--; renderQ();}
+}
+
+/* ====== SERVER-SIDE SCORING ====== */
+function submitToServer(){
+    showLoading(true);
+    
+    // Prepare payload (no scoring logic, just answers)
+    var payload = {
+        answers: answers,
+        userInfo: {
+            openid: wxUserInfo ? wxUserInfo.openid : '',
+            nickname: wxUserInfo ? wxUserInfo.nickname : '',
+            gender: profileData.gender,
+            city: profileData.city,
+            age: profileData.age,
+            exp: profileData.exp
+        }
+    };
+    
+    // Call cloud function for scoring
+    fetch(CONFIG.SCORE_API, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+    })
+    .then(function(r){return r.json()})
+    .then(function(data){
+        showLoading(false);
+        if(data.type){
+            displayResult(data);
+        } else {
+            alert('生成结果失败，请重试');
+        }
+    })
+    .catch(function(e){
+        showLoading(false);
+        // Fallback: use demo result for testing
+        displayResult({
+            type: '俱乐部董事',
+            desc: '你不是靠大logo证明自己的人。你买的是体面、秩序和一种"今天下场、晚上还能进会所"的稳定感。',
+            brands: ['RLX', 'Peter Millar', "Holderness & Bourne"]
+        });
+    });
+}
+
+/* ====== DISPLAY RESULT ====== */
+function displayResult(data){
+    var imgFile = IMG_MAP[data.type] || '';
+    var avatarHtml;
+    if(imgFile){
+        avatarHtml = '<img class="result-avatar" src="assets/' + imgFile + '" alt="' + data.type + '">';
+    } else {
+        avatarHtml = '<div class="result-avatar-placeholder">' + data.type.charAt(0) + '</div>';
+    }
+    document.getElementById('r-avatar').innerHTML = avatarHtml;
+    document.getElementById('r-name').textContent = data.type;
+    document.getElementById('r-desc').textContent = data.desc;
+    
+    var bh = '';
+    if(data.brands){
+        data.brands.forEach(function(b){bh += '<span class="brand-tag">' + b + '</span>';});
+    }
+    document.getElementById('r-brands').innerHTML = bh;
+    showPage('page-result');
+}
+
+/* ====== OTHER FUNCTIONS ====== */
+function retake(){
+    curQ = 0; answers = [];
+    renderQ();
+    showPage('page-quiz');
+}
+
+function shareResult(){
+    var name = document.getElementById('r-name').textContent;
+    var text = '我的高尔夫风格是「' + name + '」！快来测测你的：' + location.href;
+    if(navigator.clipboard){
+        navigator.clipboard.writeText(text).then(function(){alert('已复制到剪贴板，去微信分享吧！')});
+    } else {
+        prompt('复制以下内容分享给朋友：', text);
+    }
+}
+
+function showModal(type){
+    var m = document.getElementById('modal');
+    if(type==='pay49'){
+        document.getElementById('m-title').textContent = '解锁完整风格报告 · ¥49';
+        document.getElementById('m-desc').textContent = '扫码支付后，添加星尘微信发送你的测试结果，即可获得完整报告。';
+    } else {
+        document.getElementById('m-title').textContent = 'Style Blueprint · ¥299';
+        document.getElementById('m-desc').textContent = '添加星尘微信，1v1定制你的风格蓝图。';
+    }
+    m.classList.add('show');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+function showLoading(show){
+    var el = document.getElementById('api-loading');
+    if(show) el.classList.add('show');
+    else el.classList.remove('show');
+}
+
+/* ====== ANTI-COPY PROTECTIONS ====== */
+document.addEventListener('contextmenu', function(e){e.preventDefault()});
+document.addEventListener('keydown', function(e){
+    if(e.key==='F12' || (e.ctrlKey && e.shiftKey && (e.key==='I' || e.key==='J' || e.key==='C')) || (e.ctrlKey && e.key==='u')){
+        e.preventDefault();
+    }
+});
+document.addEventListener('selectstart', function(e){e.preventDefault()});
+
+/* ====== INIT ====== */
+window.addEventListener('load', function(){
+    // Check for OAuth callback
+    var params = new URLSearchParams(window.location.search);
+    if(params.get('code')){
+        handleOAuthCallback(params.get('code'));
+    } else {
+        setTimeout(function(){document.getElementById('loading').classList.add('hide')}, 800);
+    }
+});
+</script>
+</body>
+</html>
